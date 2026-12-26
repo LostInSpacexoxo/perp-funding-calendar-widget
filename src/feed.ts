@@ -42,6 +42,7 @@ function sources(now: number, baseUrl?: string): Record<Exchange, Source> {
   const bybit = new Bybit(options, network);
   const okx = new OKX(options, network);
   const bitget = new Bitget(options, network);
+  let markets: ReturnType<typeof kraken.getTickers> | undefined;
   let contexts: ReturnType<typeof hyper.getPerpAssetContexts> | undefined;
   let intervals: ReturnType<typeof binance.getFundingRates> | undefined;
   return {
@@ -74,7 +75,9 @@ function sources(now: number, baseUrl?: string): Record<Exchange, Source> {
       };
     },
     async coinbase(s) {
-      const d = await coinbase.getTicker({ instrument_name: s + "-PERPETUAL" });
+      const d = await coinbase.getTicker({
+        instrument_name: s + "_USDC-PERPETUAL",
+      });
       // Global Derivatives accrues at the 8h quote and settles at 08:00 UTC.
       return {
         rate: new Big(d.current_funding!).times(3).toFixed(),
@@ -90,16 +93,16 @@ function sources(now: number, baseUrl?: string): Record<Exchange, Source> {
       return { rate: data[i].funding, intervalMs: HOUR };
     },
     async kraken(s) {
-      const { ticker: d } = await kraken.getTicker({
-        symbol: "PF_" + xbt(s) + "USD",
-      });
-      // fundingRate is an absolute amount, not the relative rate.
-      return {
-        rate:
-          d.relativeFundingRate ??
-          new Big(d.fundingRate!).div(d.markPrice).toFixed(),
-        intervalMs: HOUR,
-      };
+      const { tickers } = await (markets ??= kraken.getTickers());
+      const names = ["PF_" + xbt(s) + "USD", "PF_" + s + "USD"];
+      const d = tickers.find((t) => names.includes(t.symbol.toUpperCase()));
+      if (!d || d.suspended) throw Error("No active contract");
+      // Older tickers only report the absolute amount. Approximate the
+      // relative rate with the index price at snapshot time in that case.
+      const rate =
+        d.relativeFundingRate ??
+        new Big(d.fundingRate!).div(d.indexPrice ?? d.markPrice).toFixed();
+      return { rate, intervalMs: HOUR };
     },
     async htx(s) {
       const contract_code = s + "-USDT";
@@ -145,7 +148,7 @@ function sources(now: number, baseUrl?: string): Record<Exchange, Source> {
       return {
         rate: d.fundingRate,
         intervalMs,
-        nextAt: Number(d.nextFundingTime),
+        nextAt: d.nextFundingTime ? Number(d.nextFundingTime) : undefined,
       };
     },
     async okx(s) {
@@ -166,7 +169,7 @@ function sources(now: number, baseUrl?: string): Record<Exchange, Source> {
       return {
         rate: d.fundingRate,
         intervalMs: Number(d.fundingRateInterval) * HOUR,
-        nextAt: Number(d.nextUpdate),
+        nextAt: d.nextUpdate ? Number(d.nextUpdate) : undefined,
       };
     },
   };

@@ -27,9 +27,11 @@ const fixtures = {
     { universe: [{ name: "ETH" }, { name: "BTC" }] },
     [{ funding: "0" }, { funding: "0.00001" }],
   ],
-  "/derivatives/api/v3/tickers/PF_XBTUSD": {
+  "/derivatives/api/v3/tickers": {
     result: "success",
-    ticker: { relativeFundingRate: -0.00001, fundingRate: -1 },
+    tickers: [
+      { symbol: "PF_XBTUSD", relativeFundingRate: -0.00001, fundingRate: -1 },
+    ],
   },
   "/linear-swap-api/v1/swap_funding_rate": {
     status: "ok",
@@ -91,7 +93,10 @@ test("ten public SDK feeds, no private calls, interval units and settlement sele
     if (path === "/info")
       assert.equal(JSON.parse(body).type, "metaAndAssetCtxs");
     if (path === "/api/v2")
-      assert.equal(JSON.parse(body).params.instrument_name, "BTC-PERPETUAL");
+      assert.equal(
+        JSON.parse(body).params.instrument_name,
+        "BTC_USDC-PERPETUAL",
+      );
     return fixtures[path];
   });
   const result = await collect({ symbols: ["btc"] }, now, base);
@@ -128,4 +133,49 @@ test("missing and unsupported markets stay isolated", async (t) => {
     ["ok", "missing", "missing", "missing"],
   );
   assert.equal(rows[0].rate, "0");
+});
+
+test("fallback units, aliases and inferred boundaries", async (t) => {
+  const base = await loopback(t, (path) => {
+    switch (path) {
+      case "/derivatives/api/v3/tickers":
+        return {
+          result: "success",
+          tickers: [
+            { symbol: "pf_btcusd", fundingRate: 1, indexPrice: 100000 },
+          ],
+        };
+      case "/api/v1/contracts/XBTUSDTM":
+        return {
+          code: "200000",
+          data: {
+            fundingFeeRate: 0.00001,
+            fundingRateGranularity: HOUR,
+            nextFundingRateTime: HOUR / 2,
+          },
+        };
+      case "/v5/market/tickers":
+        return { retCode: 0, result: { list: [{ fundingRate: "0.00001" }] } };
+      case "/v5/market/instruments-info":
+        return { retCode: 0, result: { list: [{ fundingInterval: 60 }] } };
+      case "/fapi/v1/fundingInfo":
+        return [];
+      default:
+        return fixtures[path];
+    }
+  });
+  const { rows } = await collect(
+    { symbols: ["BTC"], exchanges: ["kraken", "kucoin", "bybit", "binance"] },
+    now,
+    base,
+  );
+  assert.deepEqual(
+    rows.slice(0, 3).map((r) => [r.apr, r.nextAt, r.derived]),
+    [
+      ["0.0876", hourly, true],
+      ["0.0876", hourly, false],
+      ["0.0876", hourly, true],
+    ],
+  );
+  assert.equal(rows[3].intervalMs, 8 * HOUR);
 });
