@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Funding calendar</title>
+    <style>
+      html {
+        background: #f5f6f8;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1180px;
+        padding: clamp(12px, 4vw, 60px) 3vw;
+      }
+      html:has([theme="dark"]) {
+        background: #101216;
+      }
+      @media (max-width: 680px) {
+        body {
+          padding: 0;
+        }
+      }
+    </style>
+    <script defer src="../dist/widget.js"></script>
+  </head>
+  <body>
+    <perp-funding-calendar></perp-funding-calendar>
+  </body>
+</html>

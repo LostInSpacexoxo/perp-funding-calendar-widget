@@ -1,0 +1,543 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  --bg: #fff;
+  --line: #e6e9ed;
+  --subtle: #f7f8fa;
+  --muted: #606b7a;
+  --fg: #1a222f;
+  --accent: #f46628;
+  --later: #ffb48c;
+  --green: #067451;
+  --mint: #ddf8ed;
+  --red: #be3d40;
+  --rose: #ffe9ea;
+  color-scheme: light;
+}
+:host([theme="dark"]) {
+  color-scheme: dark;
+  --bg: #1a1e25;
+  --fg: #f0f3f8;
+  --line: #323741;
+  --subtle: #222730;
+  --muted: #aeb8c7;
+  --later: #af6c4a;
+  --green: #6de3b8;
+  --mint: #103d32;
+  --red: #ffa1a8;
+  --rose: #49292f;
+}
+* {
+  box-sizing: border-box;
+}
+.card {
+  font:
+    14px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow:
+    0 6px 26px #16254208,
+    0 1px 3px #16254205;
+  --pad: 30px;
+  font-variant-numeric: tabular-nums;
+}
+header,
+nav,
+.tabs,
+.tab,
+.theme,
+.logo,
+footer,
+summary,
+label,
+.name,
+.sort,
+.counter,
+.key,
+.status {
+  display: flex;
+  align-items: center;
+}
+button,
+summary,
+label {
+  cursor: pointer;
+  user-select: none;
+}
+button {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+}
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+header {
+  padding: 26px var(--pad) 14px;
+  gap: 12px;
+}
+h2 {
+  font-size: 26px;
+  letter-spacing: -0.9px;
+  font-weight: 650;
+  margin: 0 auto 0 0;
+}
+.logo,
+.theme {
+  justify-content: center;
+  height: 38px;
+  width: 38px;
+  border-radius: 11px;
+}
+.logo {
+  background: var(--accent);
+  color: white;
+}
+.logo svg {
+  width: 26px;
+  height: 26px;
+}
+.theme,
+summary {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: 0 1px 2px #11223309;
+}
+.theme:hover,
+summary:hover,
+label:hover,
+tbody tr:hover {
+  background: var(--subtle);
+}
+.status {
+  font-size: 12px;
+  gap: 7px;
+  border-radius: 20px;
+  padding: 5px 10px;
+  background: var(--subtle);
+  color: var(--muted);
+  font-weight: 550;
+}
+.status::before,
+.key::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.utc {
+  font:
+    13px ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+  margin: 0 6px;
+  color: var(--muted);
+}
+nav {
+  justify-content: space-between;
+  gap: 15px;
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--line);
+}
+.tabs {
+  overflow: auto;
+  gap: 14px;
+}
+.tab {
+  padding: 21px 10px 18px;
+  font-size: 15px;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.tab:hover,
+.tab[aria-pressed="true"] {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+.mark {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+}
+.tab .mark {
+  width: 22px;
+  height: 22px;
+}
+details {
+  position: relative;
+  flex-shrink: 0;
+}
+summary {
+  padding: 8px 11px;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 550;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary svg {
+  width: 16px;
+  height: 16px;
+}
+summary svg:last-child {
+  width: 14px;
+  color: var(--muted);
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  min-width: 170px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 6px 20px #0002;
+  max-height: 300px;
+  overflow: auto;
+}
+label {
+  gap: 7px;
+  padding: 6px;
+  border-radius: 6px;
+}
+input {
+  accent-color: var(--accent);
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+  min-width: 935px;
+}
+th,
+td {
+  font-weight: 500;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  height: 54px;
+}
+th:first-child {
+  padding-left: var(--pad);
+  width: 16%;
+}
+th:last-child,
+td:last-child {
+  padding-right: var(--pad);
+  width: 30%;
+  min-width: 245px;
+}
+thead th {
+  background: var(--subtle);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  height: 57px;
+}
+.name {
+  font-weight: 600;
+  gap: 10px;
+}
+.sort {
+  gap: 5px;
+}
+.sort:hover {
+  color: var(--fg);
+}
+.sort svg {
+  width: 14px;
+  height: 14px;
+}
+[aria-sort="ascending"] svg {
+  transform: rotate(180deg);
+}
+.counter {
+  font:
+    14px ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+  gap: 7px;
+}
+.counter svg {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+.apr {
+  font-weight: 600;
+}
+.high,
+.low {
+  display: inline-block;
+  padding: 4px 7px;
+  margin-left: -7px;
+  border-radius: 6px;
+  color: var(--green);
+  background: var(--mint);
+}
+.low {
+  color: var(--red);
+  background: var(--rose);
+}
+.axis {
+  text-align: center;
+}
+.axis strong {
+  font-weight: 600;
+}
+.scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  margin-top: 3px;
+}
+.track {
+  height: 100%;
+  position: relative;
+  background: linear-gradient(to right, var(--line) 1px, transparent 1px)
+    left/25% 100%;
+  border-right: 1px solid var(--line);
+}
+.track::before {
+  position: absolute;
+  content: "";
+  height: 2px;
+  background: var(--line);
+  inset: calc(50% - 1px) 0 auto;
+}
+.dot,
+.key::before {
+  width: 6px;
+  height: 14px;
+  background: var(--later);
+  border-radius: 3px;
+}
+.dot {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.next,
+.key:first-child::before {
+  height: 20px;
+  background: var(--accent);
+}
+.key::before {
+  height: 11px;
+}
+.key:first-child::before {
+  height: 14px;
+}
+footer {
+  padding: 18px var(--pad);
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.key {
+  gap: 7px;
+}
+.note {
+  margin-left: auto;
+}
+.stale,
+.missing {
+  color: var(--muted);
+}
+.stale .track {
+  filter: grayscale(1);
+}
+small {
+  color: var(--red);
+}
+.message {
+  padding: var(--pad);
+}
+@container (max-width:1000px) {
+  .card {
+    --pad: 18px;
+  }
+  th,
+  td {
+    padding: 0 8px;
+  }
+  table {
+    min-width: 845px;
+  }
+  th:last-child,
+  td:last-child {
+    min-width: 215px;
+  }
+}
+@container (max-width:840px) {
+  .card {
+    border-radius: 10px;
+    --pad: 16px;
+  }
+  .utc {
+    display: none;
+  }
+  header {
+    gap: 8px;
+    padding-top: 18px;
+  }
+  h2 {
+    font-size: 21px;
+  }
+  table,
+  tbody {
+    display: block;
+    min-width: 0;
+  }
+  thead {
+    display: none;
+  }
+  tr {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 16px var(--pad);
+    gap: 14px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  th,
+  td,
+  th:first-child,
+  td:last-child {
+    padding: 0;
+    height: auto;
+    border: none;
+    min-width: 0;
+    width: auto;
+  }
+  .venue {
+    grid-column: 1/4;
+    grid-row: 1;
+  }
+  td:nth-child(6) {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: center;
+    text-align: right;
+  }
+  td:last-child {
+    grid-column: 1/-1;
+  }
+  td::before {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  td:nth-child(2):not(.missing)::before {
+    content: "Rate";
+  }
+  td:nth-child(3)::before {
+    content: "Interval";
+  }
+  td:nth-child(4)::before {
+    content: "Next UTC";
+  }
+  td:nth-child(5)::before {
+    content: "Countdown";
+  }
+  td:nth-child(6)::before {
+    content: "APR";
+    display: inline;
+    margin-right: 12px;
+  }
+  td:nth-child(7)::before {
+    content: "Next 24h";
+  }
+  .track {
+    height: 26px;
+  }
+  .counter svg {
+    display: none;
+  }
+  footer {
+    gap: 10px;
+  }
+}
+@container (max-width:540px) {
+  .card {
+    font-size: 13px;
+    --pad: 12px;
+  }
+  h2 {
+    font-size: 18px;
+    letter-spacing: -0.6px;
+  }
+  .theme,
+  .logo {
+    width: 30px;
+    height: 30px;
+  }
+  .logo svg {
+    width: 21px;
+    height: 21px;
+  }
+  .status {
+    font-size: 10px;
+    gap: 4px;
+    padding: 4px 6px;
+  }
+  header {
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+  }
+  .tab {
+    padding: 16px 3px 13px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  summary {
+    font-size: 12px;
+    padding: 7px;
+    gap: 5px;
+  }
+  .counter {
+    font-size: 13px;
+  }
+  td:nth-child(6)::before {
+    font-size: 10px;
+    margin-right: 10px;
+  }
+  .venue {
+    grid-column: 1/3;
+  }
+  td:nth-child(6) {
+    grid-column: 3/5;
+  }
+  .note {
+    margin-left: 0;
+  }
+}
